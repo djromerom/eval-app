@@ -40,6 +40,7 @@ import { formuladorRowsToWorksheet } from "@/modules/consultas/domain/queries/fo
 import { formulacionRowsToWorksheet } from "@/modules/consultas/domain/shared/xlsx-formatter";
 import { informeGrupoToXlsx } from "@/modules/consultas/domain/queries/informe-grupo/xlsx";
 import { pendientesRowsToWorksheet } from "@/modules/consultas/domain/queries/pendientes-calificacion/xlsx";
+import { estudiantesPruebaRowsToWorksheet } from "@/modules/consultas/domain/queries/estudiantes-prueba/xlsx";
 import {
   makeGetInformeGrupo,
   makeListAsignacionesPendientes,
@@ -47,6 +48,7 @@ import {
   makeListFormuladores,
   makeListReglasConteo,
   makeListPendientesDePrueba,
+  makeListEstudiantesPrueba,
 } from "@/modules/consultas/infrastructure/container";
 
 export const dynamic = "force-dynamic"; // siempre fresco; no cachear
@@ -66,6 +68,12 @@ function buildFormuladoresFilename(actor: { institutionId: string }): string {
 function buildReglasFilename(actor: { institutionId: string }): string {
   const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
   return `reglas-conteo-${actor.institutionId}-${today}.xlsx`;
+}
+
+/** Nombre del archivo de la consulta "Estudiantes por prueba". */
+function buildEstudiantesPruebaFilename(actor: { institutionId: string }): string {
+  const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+  return `estudiantes-prueba-${actor.institutionId}-${today}.xlsx`;
 }
 
 const XLSX_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -162,6 +170,19 @@ export async function GET(
     !hasRole(actor, "ECU_MASTER", "SUPER_ADMIN")
   ) {
     return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+  }
+
+  // Estudiantes por prueba: la consulta no tiene filtros, así que el Excel
+  // lleva TODAS las filas (el alcance por grado del líder lo aplica el use
+  // case, igual que en la pantalla).
+  if (id === "estudiantes-prueba") {
+    const res = await makeListEstudiantesPrueba().execute({ actor });
+    if (!res.ok) {
+      return NextResponse.json({ error: res.error.code }, { status: 500 });
+    }
+
+    const buffer = estudiantesPruebaRowsToWorksheet(res.value);
+    return xlsxResponse(buffer, buildEstudiantesPruebaFilename(actor));
   }
 
   if (id === "reglas-conteo") {

@@ -111,6 +111,24 @@ export const CONSULTAS: readonly ConsultaConfig[] = [
     ],
     roles: ["ECU_MASTER", "SUPER_ADMIN", "ECU_LIDER"],
   },
+  {
+    id: "estudiantes-prueba",
+    title: "Estudiantes por prueba",
+    description:
+      "Una fila por estudiante que hizo cada una de las pruebas de la institución: prueba, grado, grupo, papeles entregados y estado de la calificación. Trae todas las pruebas de una vez, sin filtros.",
+    columns: [
+      "Prueba",
+      "Año",
+      "Estudiante",
+      "Código",
+      "Grado",
+      "Grupo",
+      "Hojas",
+      "Estado",
+      "Puntaje",
+    ],
+    roles: ["ECU_MASTER", "SUPER_ADMIN", "ECU_LIDER"],
+  },
 ] as const;
 
 /** Consultas visibles para un conjunto de roles. La usa `/admin/consultas`

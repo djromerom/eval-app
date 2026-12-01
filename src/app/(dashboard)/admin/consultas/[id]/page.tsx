@@ -12,6 +12,7 @@ import {
   makeListReglasConteo,
   makeGetInformeGrupo,
   makeListPendientesCalificacion,
+  makeListEstudiantesPrueba,
 } from "@/modules/consultas/infrastructure/container";
 import { pruebaActual } from "@/modules/consultas/domain/shared/prueba-opcion";
 import { FormulacionesTable } from "./_components/formulaciones-table";
@@ -20,6 +21,7 @@ import { CalificacionesTable } from "./_components/calificaciones-table";
 import { ReglasConteoTable } from "./_components/reglas-conteo-table";
 import { InformeGrupoView } from "./_components/informe-grupo-view";
 import { PendientesCalificacionView } from "./_components/pendientes-calificacion-view";
+import { EstudiantesPruebaTable } from "./_components/estudiantes-prueba-table";
 
 export const metadata: Metadata = { title: "Consulta" };
 
@@ -94,6 +96,20 @@ export default async function ConsultaDetallePage({
         }
         informe={res.ok ? res.value.informe : null}
         error={res.ok ? (res.value.error?.message ?? null) : res.error.message}
+      />
+    );
+  }
+
+  // Estudiantes por prueba: sin filtros. Trae el cruce de TODAS las pruebas
+  // de una vez — el alcance por grado del líder lo aplica el use case.
+  if (id === "estudiantes-prueba") {
+    const res = await makeListEstudiantesPrueba().execute({ actor });
+    const rows = res.ok ? res.value : [];
+    return (
+      <EstudiantesPruebaTable
+        rows={rows}
+        title={consulta.title}
+        description={consulta.description}
       />
     );
   }
