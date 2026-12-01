@@ -14,6 +14,7 @@ import {
   ListPendientesCalificacion,
   ListPendientesDePrueba,
 } from "../application/list-pendientes-calificacion";
+import { ListEstudiantesPrueba } from "../application/list-estudiantes-prueba";
 import { PrismaFormulacionesReader } from "./formulaciones-fetcher";
 import { PrismaAsignacionesPendientesReader } from "./asignaciones-pendientes-fetcher";
 import { PrismaPruebasReader } from "./pruebas-fetcher";
@@ -22,6 +23,7 @@ import { PrismaCalificacionesReader } from "./calificaciones-fetcher";
 import { PrismaReglasConteoReader } from "./reglas-conteo-fetcher";
 import { PrismaInformeGrupoReader } from "./informe-grupo-fetcher";
 import { PrismaPendientesCalificacionReader } from "./pendientes-calificacion-fetcher";
+import { PrismaEstudiantesPruebaReader } from "./estudiantes-prueba-fetcher";
 import { PrismaLeaderAssignmentRepository } from "@/modules/leader-assignments/infrastructure/prisma-leader-assignment-repository";
 
 /** Singletons (una sola instancia por proceso, sin estado entre requests). */
@@ -33,6 +35,7 @@ const calificacionesReader = new PrismaCalificacionesReader();
 const reglasConteoReader = new PrismaReglasConteoReader();
 const informeGrupoReader = new PrismaInformeGrupoReader();
 const pendientesCalificacionReader = new PrismaPendientesCalificacionReader();
+const estudiantesPruebaReader = new PrismaEstudiantesPruebaReader();
 
 /** El alcance por grado del ECU_LIDER sale del repo de asignaciones de
  *  líderes, que ya expone `listAssignedCourseIds`. Se reutiliza esa clase en
@@ -76,3 +79,8 @@ export const makeListPendientesCalificacion = () =>
  *  mismo alcance del líder que calificaciones. */
 export const makeListPendientesDePrueba = () =>
   new ListPendientesDePrueba(pendientesCalificacionReader, leaderScope);
+
+/** Estudiantes que hicieron cada prueba, sin filtros: mismo alcance del líder
+ *  que calificaciones. */
+export const makeListEstudiantesPrueba = () =>
+  new ListEstudiantesPrueba(estudiantesPruebaReader, leaderScope);
